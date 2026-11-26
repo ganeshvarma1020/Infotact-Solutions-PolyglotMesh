@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.*;
 import java.util.function.Predicate;
 
@@ -141,6 +142,22 @@ public class SandboxExecutionService {
 
     public List<ExecutionAuditLog> getRecentAuditLogs() {
         return auditRepository.findTop25ByOrderByExecutedAtDesc();
+    }
+
+    public Optional<ExecutionAuditLog> getAuditLogById(Long id) {
+        return auditRepository.findById(id);
+    }
+
+    public SandboxStatsResponse getSandboxStats() {
+        long total = auditRepository.count();
+        long success = auditRepository.countByStatus("SUCCESS");
+        long resourceLimit = auditRepository.countByStatus("RESOURCE_LIMIT");
+        long timeout = auditRepository.countByStatus("TIMEOUT");
+        long securityOrRuntime = auditRepository.countByStatus("SECURITY_OR_RUNTIME_ERROR");
+        long syntax = auditRepository.countByStatus("SYNTAX_ERROR");
+        double avgMs = Math.round(auditRepository.findAverageDurationMs() * 100.0) / 100.0;
+        return new SandboxStatsResponse(
+                total, success, resourceLimit, timeout, securityOrRuntime, syntax, avgMs);
     }
 
     private String truncate(String s, int max) {

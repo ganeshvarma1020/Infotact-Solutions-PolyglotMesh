@@ -9,9 +9,9 @@ public record ExecutionRequest(
     @Size(max = 20000, message = "Source code must not exceed 20,000 characters")
     String code,
     Map<String, Object> bindings,
-    @Min(100) @Max(15000) Long timeoutMs,
+    @Min(100) @Max(30000) Long timeoutMs,
     @Min(100) @Max(500000) Long maxStatements
 ) {
-    public long resolvedTimeoutMs() { return timeoutMs != null ? timeoutMs : 3000L; }
+    public long resolvedTimeoutMs() { return timeoutMs != null ? timeoutMs : 5000L; }
     public long resolvedMaxStatements() { return maxStatements != null ? maxStatements : 50000L; }
 }
