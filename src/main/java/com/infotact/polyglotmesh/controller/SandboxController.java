@@ -2,6 +2,7 @@ package com.infotact.polyglotmesh.controller;
 
 import com.infotact.polyglotmesh.dto.ExecutionRequest;
 import com.infotact.polyglotmesh.dto.ExecutionResponse;
+import com.infotact.polyglotmesh.dto.SandboxStatsResponse;
 import com.infotact.polyglotmesh.entity.ExecutionAuditLog;
 import com.infotact.polyglotmesh.service.SandboxExecutionService;
 import jakarta.validation.Valid;
@@ -29,6 +30,18 @@ public class SandboxController {
     @GetMapping("/history")
     public ResponseEntity<List<ExecutionAuditLog>> getRecentExecutions() {
         return ResponseEntity.ok(sandboxService.getRecentAuditLogs());
+    }
+
+    @GetMapping("/history/{id}")
+    public ResponseEntity<ExecutionAuditLog> getExecutionById(@PathVariable Long id) {
+        return sandboxService.getAuditLogById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<SandboxStatsResponse> getSandboxStats() {
+        return ResponseEntity.ok(sandboxService.getSandboxStats());
     }
 
     @GetMapping("/languages")
