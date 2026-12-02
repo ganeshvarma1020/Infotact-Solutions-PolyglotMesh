@@ -589,7 +589,7 @@
 
           <div class="form-group">
             <label class="form-label" for="timeoutMs">Timeout (ms)</label>
-            <input id="timeoutMs" type="number" min="100" max="15000" value="3000" placeholder="Timeout (ms)">
+            <input id="timeoutMs" type="number" min="100" max="30000" value="5000" placeholder="Timeout (ms)">
           </div>
         </div>
 
@@ -716,7 +716,7 @@
       'js-math': {
         lang: 'js',
         maxStmt: 50000,
-        timeoutMs: 3000,
+        timeoutMs: 5000,
         code: `const numbers = [2, 4, 6, 8, 10];
 console.log("Input dataset:", JSON.stringify(numbers));
 
@@ -732,7 +732,7 @@ sumOfSquares;`,
       'py-math': {
         lang: 'python',
         maxStmt: 50000,
-        timeoutMs: 10000,
+        timeoutMs: 20000,
         code: `print("Evaluating inside GraalPy isolated guest runtime...")
 data = [x for x in range(1, 11)]
 squares = [x * x for x in data]
@@ -817,8 +817,8 @@ computation;`,
       const lang = document.getElementById('lang').value;
       if (lang === 'python') {
         const currentMs = parseInt(document.getElementById('timeoutMs').value);
-        if (currentMs < 6000) {
-          document.getElementById('timeoutMs').value = 10000;
+        if (currentMs < 15000) {
+          document.getElementById('timeoutMs').value = 20000;
         }
       }
     }
@@ -891,6 +891,16 @@ computation;`,
         });
 
         const data = await res.json();
+
+        if (!res.ok) {
+          statusBadge.className = 'badge badge-INTERNAL_ERROR';
+          statusBadge.textContent = data.error || ('HTTP_' + res.status);
+          rawElem.textContent = JSON.stringify(data, null, 2);
+          returnValElem.textContent = 'Request rejected (' + res.status + ')';
+          errorPanel.style.display = 'block';
+          errorText.textContent = data.message || JSON.stringify(data.details || data);
+          return;
+        }
 
         // Update telemetry metrics
         document.getElementById('metricId').textContent = data.executionId != null ? '#' + data.executionId : '-';
