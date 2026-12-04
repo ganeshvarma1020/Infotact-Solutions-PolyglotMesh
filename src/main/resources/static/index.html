@@ -678,7 +678,25 @@
         <div class="card-title" style="margin-bottom: 0;">
           <span>📜 Audit Log Persistence (PostgreSQL / JPA Store)</span>
         </div>
-        <button class="preset-btn" onclick="fetchHistory()">🔄 Refresh Audit Trail</button>
+        <button class="preset-btn" onclick="fetchHistory(); fetchStats();">🔄 Refresh Audit Trail</button>
+      </div>
+      <div class="telemetry-bar" style="margin-bottom: 14px;">
+        <div class="telemetry-item">
+          <div class="telemetry-label">Total Runs</div>
+          <div id="statTotal" class="telemetry-val">0</div>
+        </div>
+        <div class="telemetry-item">
+          <div class="telemetry-label">Succeeded</div>
+          <div id="statSuccess" class="telemetry-val" style="color:#4ade80;">0</div>
+        </div>
+        <div class="telemetry-item">
+          <div class="telemetry-label">Blocked / Quotas</div>
+          <div id="statBlocked" class="telemetry-val" style="color:#facc15;">0</div>
+        </div>
+        <div class="telemetry-item">
+          <div class="telemetry-label">Avg Latency</div>
+          <div id="statAvgMs" class="telemetry-val" style="color:#38bdf8;">0 ms</div>
+        </div>
       </div>
       <div class="table-container">
         <table>
@@ -789,6 +807,7 @@ computation;`,
     window.addEventListener('DOMContentLoaded', () => {
       loadPreset('js-math');
       fetchHistory();
+      fetchStats();
     });
 
     // Keyboard shortcut: Ctrl+Enter executes code
@@ -925,8 +944,9 @@ computation;`,
           errorText.textContent = data.errorMessage;
         }
 
-        // Refresh audit table
+        // Refresh audit table and aggregate stats
         fetchHistory();
+        fetchStats();
 
       } catch (err) {
         statusBadge.className = 'badge badge-INTERNAL_ERROR';
@@ -937,6 +957,21 @@ computation;`,
       } finally {
         runBtn.disabled = false;
         runBtn.innerHTML = '<span>⚡ Execute in Sandbox</span><span style="font-size: 0.72rem; opacity: 0.8;">[Ctrl + Enter]</span>';
+      }
+    }
+
+    async function fetchStats() {
+      try {
+        const res = await fetch('/api/v1/sandbox/stats');
+        if (!res.ok) return;
+        const stats = await res.json();
+        document.getElementById('statTotal').textContent = stats.totalExecutions ?? 0;
+        document.getElementById('statSuccess').textContent = stats.successCount ?? 0;
+        const blocked = (stats.resourceLimitCount || 0) + (stats.timeoutCount || 0) + (stats.securityOrRuntimeErrorCount || 0);
+        document.getElementById('statBlocked').textContent = blocked;
+        document.getElementById('statAvgMs').textContent = Math.round(stats.averageDurationMs || 0) + ' ms';
+      } catch (e) {
+        console.warn("Could not fetch sandbox stats:", e);
       }
     }
 
