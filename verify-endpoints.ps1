@@ -52,7 +52,7 @@ Write-Host "======================================================="
 $body2 = @{
     language = "python"
     code = "print('Running GraalPy')`nsum([x*x for x in range(10)])"
-    timeoutMs = 15000
+    timeoutMs = 20000
 } | ConvertTo-Json
 $res2 = Invoke-RestMethod -Uri "http://localhost:8080/api/v1/sandbox/execute" -Method Post -Body $body2 -ContentType "application/json"
 $res2 | ConvertTo-Json -Depth 5
@@ -84,6 +84,14 @@ Write-Host "======================================================="
 $res5 = Invoke-RestMethod -Uri "http://localhost:8080/api/v1/sandbox/history" -Method Get
 Write-Host "Audit log entries saved: $($res5.Count)"
 $res5 | ConvertTo-Json -Depth 5
+
+Write-Host "`n======================================================="
+Write-Host "TEST 6: Check Aggregate Sandbox Stats & Actuator Health"
+Write-Host "======================================================="
+$res6 = Invoke-RestMethod -Uri "http://localhost:8080/api/v1/sandbox/stats" -Method Get
+$res6 | ConvertTo-Json -Depth 5
+$health = Invoke-RestMethod -Uri "http://localhost:8080/actuator/health" -Method Get
+$health | ConvertTo-Json -Depth 5
 
 # Clean shutdown
 Write-Host "`n>>> Stopping test server..."
