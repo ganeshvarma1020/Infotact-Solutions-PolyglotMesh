@@ -77,12 +77,20 @@
       padding-bottom: 4px;
       margin-top: 18px;
       margin-bottom: 10px;
+      break-after: avoid;
+      page-break-after: avoid;
     }
     h3 {
       font-size: 10.5pt;
       color: #334155;
       margin-top: 12px;
       margin-bottom: 6px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     p {
       margin: 0 0 8px 0;
@@ -430,6 +438,8 @@
     </tbody>
   </table>
 
+  <div class="page-break"></div>
+
   <!-- Deliverables Sign-off -->
   <h2>5. Mid-Review Deliverables Verification Checklist</h2>
   <table>
@@ -481,14 +491,52 @@
     </tbody>
   </table>
 
+  <!-- Live Demo & Architecture Talking Points -->
+  <h2>6. Project Manager Demo Walkthrough &amp; Key Explanations</h2>
+  <div class="callout">
+    <strong>Why GraalVM Truffle instead of spawning OS/Docker containers per request?</strong><br>
+    Spawning a Docker container per untrusted user script costs 300–800 ms cold-start and 64+ MB RAM per execution. PolyglotMesh shares a single GraalVM Truffle <code>Engine</code> across isolated per-request <code>Context</code> instances inside the JVM, achieving warm execution under 50–100 ms with deterministic AST-level security controls.
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 24%;">Demo Step</th>
+        <th style="width: 34%;">Action in Console (<code>http://localhost:8080/</code>)</th>
+        <th style="width: 42%;">What It Proves to Reviewer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Multi-Language Eval</strong></td>
+        <td>Run <em>JS Array Math</em> &amp; <em>Python Sum-of-Squares</em> presets</td>
+        <td>Evaluates ECMAScript 2023 (returns <code>220</code>) and GraalPy 3 (returns <code>385</code>) with in-memory <code>stdout</code> capture.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Host Escape Defense</strong></td>
+        <td>Run <em>Escape Test (<code>Java.type</code>)</em> preset</td>
+        <td><code>HostAccess.EXPLICIT</code> blocks <code>java.lang.System.exit(1)</code> with <code>SECURITY_OR_RUNTIME_ERROR</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>3. DoS Loop Prevention</strong></td>
+        <td>Run <em>Infinite Loop</em> preset</td>
+        <td><code>ResourceLimits.statementLimit()</code> terminates runaway <code>while(true)</code> loops with <code>RESOURCE_LIMIT</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Audit Trail &amp; Replay</strong></td>
+        <td>Inspect <em>Audit Log Persistence</em> table &amp; click <code>Load</code></td>
+        <td>All runs persist to PostgreSQL/H2 (<code>execution_audit_logs</code>) with duration, status, and one-click code reload.</td>
+      </tr>
+    </tbody>
+  </table>
+
   <!-- Sign-off Section -->
-  <div style="margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+  <div style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
     <div style="border-top: 1px solid #475569; padding-top: 6px; font-size: 8.5pt;">
       <strong>Candidate Signature:</strong> Ganesh Chakravarthula<br>
-      Date: 25 November 2026<br>
+      Date: 08 December 2026<br>
       Role: Associate L1. Intern (Java Development)
     </div>
-    <div style="border-top: 1fr solid #475569; border-top: 1px solid #475569; padding-top: 6px; font-size: 8.5pt;">
+    <div style="border-top: 1px solid #475569; padding-top: 6px; font-size: 8.5pt;">
       <strong>Project Manager / Mentor Sign-Off:</strong><br>
       Infotact Solutions, Electronic City, Bengaluru<br>
       Status: <strong>APPROVED FOR MID-REVIEW</strong>
