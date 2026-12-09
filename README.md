@@ -258,11 +258,18 @@ The frontend console (`src/main/resources/static/index.html`) is served directly
 
 ### 2. Retrieve Execution Audit History
 - **Endpoint:** `GET /api/v1/sandbox/history`
+- **Detail Lookup:** `GET /api/v1/sandbox/history/{id}` (returns `404 Not Found` if ID does not exist)
 - **Response:** Array of the latest 25 audited script executions stored in PostgreSQL / H2.
 
 ---
 
-### 3. Query Supported Runtimes
+### 3. Query Aggregate Sandbox Telemetry
+- **Endpoint:** `GET /api/v1/sandbox/stats`
+- **Response:** JSON summary with `totalExecutions`, `successCount`, `resourceLimitCount`, `timeoutCount`, `securityOrRuntimeErrorCount`, `syntaxErrorCount`, and `averageDurationMs`.
+
+---
+
+### 4. Query Supported Runtimes
 - **Endpoint:** `GET /api/v1/sandbox/languages`
 - **Response:**
 ```json
